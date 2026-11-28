@@ -59,9 +59,10 @@ let data = null; // { count, from, until, entries, codes? }
 let winners = [];
 let errorKey = '';
 
-const request = (method = 'GET', id = '') => {
-  const url = new URL(API[list] ?? '/api/signup', location.href);
-  if (!API[list]) url.searchParams.set('list', list);
+// `of` is the list the request is for: never the one that happens to be selected when it is sent.
+const request = (of, method = 'GET', id = '') => {
+  const url = new URL(API[of] ?? '/api/signup', location.href);
+  if (!API[of]) url.searchParams.set('list', of);
   if (id) url.searchParams.set('id', id);
   return fetch(url, { method, cache: 'no-store', headers: { authorization: `Bearer ${key}` } });
 };
@@ -75,17 +76,21 @@ function fail(k) {
 async function load() {
   if (!key) { $('key-form').hidden = false; $('content').hidden = true; $('lists').hidden = true; return; }
   fail('');
+  const of = list; // an answer for a list that is no longer selected is dropped
   try {
-    const res = await request();
+    const res = await request(of);
+    if (of !== list) return;
     if (res.status === 403) { key = ''; $('key-form').hidden = false; $('content').hidden = true; $('lists').hidden = true; fail('wrongKey'); return; }
     if (res.status === 503) { fail('notSet'); return; }
     if (!res.ok) throw new Error(String(res.status));
-    data = await res.json();
+    const answer = await res.json();
+    if (of !== list) return;
+    data = { ...answer, list: of };
     $('key-form').hidden = true;
     $('content').hidden = false;
     $('lists').hidden = false;
     render();
-  } catch { fail('netError'); }
+  } catch { if (of === list) fail('netError'); }
 }
 
 function person(e) {
@@ -102,7 +107,7 @@ function person(e) {
 }
 
 function render() {
-  if (!data) return;
+  if (!data || data.list !== list) return;
   const n = data.entries.length;
   const span = data.from ? tx('window', { from: when(data.from, { dateStyle: 'medium' }), until: when(data.until - 1, { dateStyle: 'medium' }) }) : tx('untilOnly', { until: when(data.until) });
   const stock = list === 'voucher' ? ` ${data.codes?.total ? tx('stock', data.codes) : tx('noStock')}` : '';
@@ -117,7 +122,7 @@ function render() {
       if (!confirm(tx('removeAsk', { name: e.name }))) return;
       del.disabled = true;
       try {
-        const res = await request('DELETE', e.id);
+        const res = await request(data.list, 'DELETE', e.id);
         if (!res.ok) throw new Error(String(res.status));
         winners = winners.filter((w) => w.id !== e.id);
         await load();

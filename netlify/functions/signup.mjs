@@ -5,13 +5,15 @@
 //   GET    /api/signup?list=<list> + "authorization: Bearer <RAFFLE_KEY>"    { entries, count } for the organizer
 //   PUT    /api/signup?list=voucher + the same header, body { codes: [...] } stores the voucher codes
 //   DELETE /api/signup?list=<list>&id=<entry id> + the same header           removes one entry (frees its code)
-// Stored per entry: name, company, e-mail, language, time; for the voucher also the code that
-// was reserved for this person. No IP address, no cookie.
+// Stored per entry: name, company, e-mail, language, time. No IP address, no cookie.
 // The voucher codes are never part of the repository or the page: the organizer uploads them
 // with the key, they live in the store, and only the organizer's list shows which code belongs
-// to whom (the codes are sent by e-mail by hand). A code is reserved with a create-only write,
-// so two people can never get the same one. The codes are released in three equal parts, one on
-// each voucher day, so the last door still has some.
+// to whom (the codes are sent by e-mail by hand). The codes are released in three equal parts,
+// one on each voucher day, so the last door still has some.
+// Who holds which code is one fact in one place: the claim "claim/voucher/<number>" holds the
+// id of its entry, written create-only, so two people can never get the same code. An entry is
+// placed first, then its claim. If a request dies in between, the entry is simply one without
+// a claim: the person's next try, or the next time the organizer opens the list, completes it.
 import { getStore } from '@netlify/blobs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
@@ -50,6 +52,24 @@ export function released(total, now) {
   return Math.min(total, Math.ceil((total * days) / VOUCHER_DAYS.length));
 }
 
+const SETTLE_MS = 30_000; // an entry this young may still be getting its claim from the request that placed it
+
+/** Who holds which code: Map of code number to entry id (reads every claim; a few dozen at most). */
+async function holders(store, list) {
+  const { blobs } = await store.list({ prefix: `claim/${list}/` });
+  const pairs = await Promise.all(blobs.map(async ({ key }) => [Number(key.slice(-4)), await store.get(key)]));
+  return new Map(pairs.filter(([, id]) => id).sort((a, b) => a[0] - b[0]));
+}
+
+/** Reserves the first free code for an entry; false when every released code is taken. */
+async function claim(store, list, id, s) {
+  for (let i = 0; i < s.out; i++) {
+    if (s.taken.has(slotKey(list, i))) continue;
+    if ((await store.set(slotKey(list, i), id, { onlyIfNew: true })).modified) return true;
+  }
+  return false;
+}
+
 async function codeState(store, list, now) {
   const codes = (await store.get(`codes/${list}`, { type: 'json' })) ?? [];
   const { blobs } = await store.list({ prefix: `claim/${list}/` });
@@ -81,7 +101,24 @@ export async function handle(req, store, { now = Date.now(), secret = '' } = {})
       return e ? { id: key.slice(key.lastIndexOf('/') + 1), ...e } : null;
     }))).filter(Boolean).sort((a, b) => a.date - b.date);
     const body = { list: name, count: entries.length, from: list.from, until: list.until, entries };
-    if (list.codes) { const s = await codeState(store, name, now); body.codes = { total: s.codes.length, released: s.out, taken: s.taken.size }; }
+    if (list.codes) {
+      const ids = new Set(entries.map((e) => e.id));
+      const slotOf = new Map(); // entry id -> its code number (the lowest, should a retry have taken two)
+      for (const [slot, id] of await holders(store, name)) {
+        if (ids.has(id) && !slotOf.has(id)) slotOf.set(id, slot);
+        else await store.delete(slotKey(name, slot)); // a claim without an entry, or a second one for the same entry
+      }
+      // Entries whose request died before the claim: give them a code now, if one is free.
+      let s = await codeState(store, name, now);
+      for (const e of entries) {
+        if (slotOf.has(e.id) || now - e.date < SETTLE_MS) continue;
+        if (!(await claim(store, name, e.id, s))) break;
+        s = await codeState(store, name, now);
+        for (const [slot, id] of await holders(store, name)) if (id === e.id && !slotOf.has(id)) slotOf.set(id, slot);
+      }
+      for (const e of entries) if (slotOf.has(e.id)) e.code = s.codes[slotOf.get(e.id)];
+      body.codes = { total: s.codes.length, released: s.out, taken: s.taken.size };
+    }
     return json(body);
   }
 
@@ -108,9 +145,10 @@ export async function handle(req, store, { now = Date.now(), secret = '' } = {})
     const id = url.searchParams.get('id') ?? '';
     if (!Object.hasOwn(LISTS, name)) return json({ error: 'invalid list' }, 400);
     if (!/^[0-9a-f]{32}$/.test(id)) return json({ error: 'invalid id' }, 400);
-    const entry = await store.get(`entry/${name}/${id}`, { type: 'json' });
+    // The claim goes first: should this stop halfway, an entry without a code is left (and can
+    // be deleted again), never a code that nobody holds.
+    if (LISTS[name].codes) for (const [slot, holder] of await holders(store, name)) if (holder === id) await store.delete(slotKey(name, slot));
     await store.delete(`entry/${name}/${id}`);
-    if (Number.isInteger(entry?.slot)) await store.delete(slotKey(name, entry.slot));
     return json({ ok: true });
   }
 
@@ -140,28 +178,31 @@ export async function handle(req, store, { now = Date.now(), secret = '' } = {})
     const key = `entry/${listName}/${id}`;
     // One entry per address and list, and the first one stays (nobody can prove here that an
     // address is theirs). The answer is the same either way.
-    if (await store.get(key, { type: 'json' })) return json({ ok: true }, 201);
-    const { blobs } = await store.list({ prefix: `entry/${listName}/` });
-    if (blobs.length >= MAX_ENTRIES) return json({ error: 'full' }, 503);
-
+    const before = await store.get(key, { type: 'json' });
+    if (before && !list.codes) return json({ ok: true }, 201);
     const entry = { name, company, email, lang: body?.lang === 'en' ? 'en' : 'de', date: now, ...(organizer ? { test: true } : {}) };
+    if (!before) {
+      const { blobs } = await store.list({ prefix: `entry/${listName}/` });
+      if (blobs.length >= MAX_ENTRIES) return json({ error: 'full' }, 503);
+    }
     if (!list.codes) {
       await store.setJSON(key, entry, { onlyIfNew: true });
       return json({ ok: true }, 201);
     }
-    // The voucher: take the place for this address first, then reserve a code for it. Both are
-    // create-only writes, so neither the same address twice nor two people on one code can happen.
-    const s = await codeState(store, listName, now);
-    if (s.left < 1) return json({ error: 'gone', later: s.later }, 409);
-    const placed = await store.setJSON(key, entry, { onlyIfNew: true });
-    if (!placed.modified) return json({ ok: true }, 201);
-    for (let i = 0; i < s.out; i++) {
-      if (s.taken.has(slotKey(listName, i))) continue;
-      const claim = await store.set(slotKey(listName, i), id, { onlyIfNew: true });
-      if (!claim.modified) continue; // someone else was faster on this code
-      await store.setJSON(key, { ...entry, code: s.codes[i], slot: i });
-      return json({ ok: true }, 201);
+    // The voucher: the entry first, then its claim on a code (see the top of this file).
+    if (before) {
+      // Already entered. Done if it holds a code, or if it is so young that the request that
+      // placed it is still at work. Otherwise that request died: finish its job now.
+      if (now - before.date < SETTLE_MS) return json({ ok: true }, 201);
+      if ([...(await holders(store, listName)).values()].includes(id)) return json({ ok: true }, 201);
     }
+    const s = await codeState(store, listName, now);
+    if (s.left < 1) {
+      if (before) await store.delete(key); // an entry that never got a code and cannot get one now
+      return json({ error: 'gone', later: s.later }, 409);
+    }
+    if (!before && !(await store.setJSON(key, entry, { onlyIfNew: true })).modified) return json({ ok: true }, 201);
+    if (await claim(store, listName, id, s)) return json({ ok: true }, 201);
     await store.delete(key); // every code went while we were asking
     return json({ error: 'gone', later: s.later }, 409);
   }

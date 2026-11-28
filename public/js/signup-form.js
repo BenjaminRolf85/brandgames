@@ -10,7 +10,7 @@ export const PRIVACY_URL = 'https://www.echomotion.ai/datenschutz/';
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;.]{2,}$/;
 const draft = { name: '', company: '', email: '' }; // shared by all forms on the page
 const consent = new Map(); // per list
-const ended = new Map(); // per list: 'closed' | 'gone' | 'gone-later', as the server said
+const closed = new Set(); // forms whose list the server called closed (that never changes back)
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -37,13 +37,14 @@ function note(title, text) {
 export function signupForm({ api, list = '', id, doneKey, text }) {
   const slot = el('div', 'signup__slot');
   const statusUrl = list ? `${api}?list=${encodeURIComponent(list)}` : api;
+  // "Closed" is final and remembered. "All gone" is not: the next voucher day, a deleted entry
+  // or new codes bring stock back, so every new form asks the server again.
   const end = (kind) => {
-    ended.set(id, kind);
-    if (kind === 'closed') slot.replaceChildren(note(t(text.closed), t(text.closedText)));
+    if (kind === 'closed') { closed.add(id); slot.replaceChildren(note(t(text.closed), t(text.closedText))); }
     else slot.replaceChildren(note(t(text.gone), t(kind === 'gone-later' ? text.goneLater : text.goneText)));
   };
   if (isDone(doneKey)) { slot.append(note(t(text.done), t(text.doneText))); return slot; }
-  if (ended.has(id)) { end(ended.get(id)); return slot; }
+  if (closed.has(id)) { end('closed'); return slot; }
 
   const f = el('form', 'signup');
   f.noValidate = true;
