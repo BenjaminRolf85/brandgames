@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0d1222">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Verlosung | Echomotion AR Experience</title>
+  <title>Anmeldungen | Echomotion AR Experience</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,6 +51,14 @@
     </form>
     <p class="field__error" id="error" role="alert" hidden></p>
 
+    <div class="segmented segmented--wrap raffle-lists" role="group" id="lists" hidden>
+      <button type="button" class="segmented__item" data-list="raffle" data-t="listRaffle" aria-pressed="true"></button>
+      <button type="button" class="segmented__item" data-list="voucher" data-t="listVoucher" aria-pressed="false"></button>
+      <button type="button" class="segmented__item" data-list="kickoff" data-t="listKickoff" aria-pressed="false"></button>
+      <button type="button" class="segmented__item" data-list="webinar" data-t="listWebinar" aria-pressed="false"></button>
+      <button type="button" class="segmented__item" data-list="launch" data-t="listLaunch" aria-pressed="false"></button>
+    </div>
+
     <section id="content" hidden>
       <p class="raffle-count" id="count" aria-live="polite"></p>
       <div class="raffle-actions">
@@ -58,7 +66,7 @@
         <button type="button" class="btn btn--secondary" id="csv" data-t="csv"></button>
       </div>
 
-      <section class="raffle-draw" aria-labelledby="draw-title">
+      <section class="raffle-draw" id="draw-box" aria-labelledby="draw-title">
         <h2 class="raffle-h2" id="draw-title" data-t="drawTitle"></h2>
         <p class="raffle-note" data-t="drawText"></p>
         <div class="form-row">

@@ -11,10 +11,15 @@
   [headers.values]
     Permissions-Policy = "xr-spatial-tracking=(self)"
 
-# Short addresses: certificate (typed on the phone after the headset) and the big-screen leaderboard.
+# Short addresses: certificate (typed on the phone after the headset), the events page and the big-screen leaderboard.
 [[redirects]]
   from = "/z"
   to = "/zertifikat.html"
+  status = 200
+
+[[redirects]]
+  from = "/events"
+  to = "/events.html"
   status = 200
 
 [[redirects]]

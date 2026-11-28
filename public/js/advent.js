@@ -3,7 +3,8 @@
 // also hold a game that starts with one tap. Doors of days to come stay locked; from the 25th
 // (and in later years) all are open. Opened doors are remembered on the device. Door 24 is the
 // finale: a golden star door with a Christmas greeting, the raffle for places at our AI event
-// (advent-raffle.js) and the advent leaderboard (overall ranking).
+// (advent-raffle.js) and the advent leaderboard (overall ranking). Doors 6, 13 and 20 also hold a
+// MultiMate voucher (advent-voucher.js), marked with a small gift on the door.
 //   ?tag=5      pretends it is December 5th (for checking the page and for tests)
 //   ?vorschau   opens all doors
 // All colors and sizes are design tokens (tokens.css, --advent-* and --color-advent-*).
@@ -12,8 +13,11 @@ import { CARD_ART } from './menu-coins.js';
 import { DOORS, ADVENT_YEAR, USE_CASES_URL, USE_CASES_TOTAL } from './advent-data.js';
 import { fetchTop, OVERALL } from './api.js';
 import { raffleCard } from './advent-raffle.js';
+import { voucherCard } from './advent-voucher.js';
 
 const KEY = 'kiar.advent';
+// Doors that also hold a MultiMate voucher (advent-voucher.js): the Advent Sundays in December.
+const VOUCHER_DAYS = [6, 13, 20];
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -24,6 +28,7 @@ const SVG = {
   check: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   lock: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   star: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3.5-6-3.5-5 0M12 7c1.5-3.5 6-3.5 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   close: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
 };
 
@@ -87,6 +92,9 @@ export function setupAdvent(app) {
     }
 
     const finale = door.special === 'finale';
+    // A voucher door: the voucher right after the game (or first, where there is none).
+    const voucher = VOUCHER_DAYS.includes(door.day);
+    if (voucher) body.append(voucherCard());
     if (finale) {
       // Christmas Eve: the greeting, then the raffle, then who collected the most points during advent.
       const card = el('div', 'advent-finale');
@@ -118,7 +126,7 @@ export function setupAdvent(app) {
     }
 
     const uc = el('div', 'advent-case');
-    uc.append(el('p', 'advent-dialog__eyebrow', t(finale ? 'adventCaseNewYear' : game ? 'adventCaseAlso' : 'adventCaseToday')));
+    uc.append(el('p', 'advent-dialog__eyebrow', t(finale ? 'adventCaseNewYear' : game || voucher ? 'adventCaseAlso' : 'adventCaseToday')));
     const title = el(finale ? 'h3' : 'h2', 'advent-case__title', L(door.title));
     if (!finale) title.id = 'advent-dialog-title';
     const chips = el('p', 'advent-case__chips');
@@ -130,8 +138,8 @@ export function setupAdvent(app) {
       return d;
     };
     const impact = part('adventImpact', L(door.impact), 'advent-case__part--impact');
-    if (game || finale) {
-      // A game door and the finale stay short: the result first, the story behind it on demand.
+    if (game || finale || voucher) {
+      // A game door, a voucher door and the finale stay short: the result first, the story behind it on demand.
       const more = el('details', 'advent-case__more');
       more.append(el('summary', '', t('adventMore')), part('adventSituation', L(door.situation)), part('adventSolution', L(door.solution)));
       uc.append(impact, more);
@@ -174,6 +182,8 @@ export function setupAdvent(app) {
       b.dataset.day = String(door.day);
       if (door.game) b.append(Object.assign(el('img', 'door__pic'), { src: CARD_ART[door.game] ?? '', alt: '', loading: 'lazy', decoding: 'async', width: 160, height: 160 }));
       if (door.special === 'finale') { const st = el('span', 'door__star'); st.innerHTML = SVG.star; b.append(st); }
+      const voucher = VOUCHER_DAYS.includes(door.day);
+      if (voucher) { const g = el('span', 'door__gift'); g.innerHTML = SVG.gift; b.append(g); }
       b.append(el('span', 'door__num', String(door.day)));
       if (isToday) b.append(el('span', 'door__note', t('adventTodayTag')));
       if (locked) { const i = el('span', 'door__icon'); i.innerHTML = SVG.lock; b.append(i); }
@@ -181,7 +191,7 @@ export function setupAdvent(app) {
       const what = door.special === 'finale' ? t('adventFinaleTitle') : door.game ? `${t(`${door.game}Name`)}, ${L(door.title)}` : L(door.title);
       b.setAttribute('aria-label', locked
         ? t('adventLockedLabel', { n: door.day, date: dateText(door.day) })
-        : `${t('adventDoor', { n: door.day })}${isToday ? `, ${t('adventTodayTag')}` : ''}: ${what}`);
+        : `${t('adventDoor', { n: door.day })}${isToday ? `, ${t('adventTodayTag')}` : ''}: ${what}${voucher ? `, ${t('adventVoucherDoor')}` : ''}`);
       if (locked) b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', () => {
         if (door.day > today) {
