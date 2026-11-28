@@ -907,6 +907,10 @@ details.advent-board > .advent-board__lead { margin-top: 0; }
   cursor: pointer;
   transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
+/* every card as tall as the tallest: within a row by stretching, across both sections through
+   --card-height (set by main.js from the tallest card); the content stays at the top */
+.clients__grid > li { display: grid; }
+.clients__item { min-height: var(--card-height, 0); align-content: start; }
 .clients__item:hover { transform: translateY(-2px); border-color: var(--color-primary); }
 .clients__item:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .clients__coin { width: var(--coin-size-teaser); height: var(--coin-size-teaser); border-radius: 50%; }

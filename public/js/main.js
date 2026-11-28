@@ -356,7 +356,19 @@ function setupClientGames(app) {
     invite.hidden = false;
     document.getElementById('invite-play').addEventListener('click', () => { app.pendingGame = link.game; app.openPreview(); });
   }
-  // The clients' games first, then the other games.
+  // The clients' games first, then the other games. Every card has the same height, in both
+  // rows of cards: the tallest one sets it (again after a new language, a new width, late fonts).
+  const page = document.getElementById('page');
+  let leveling = 0;
+  const level = () => {
+    cancelAnimationFrame(leveling);
+    leveling = requestAnimationFrame(() => {
+      page.style.removeProperty('--card-height');
+      const cards = [...document.querySelectorAll('.clients__item')];
+      const tallest = Math.max(0, ...cards.map((b) => b.getBoundingClientRect().height));
+      if (tallest > 0) page.style.setProperty('--card-height', `${Math.ceil(tallest)}px`);
+    });
+  };
   const coins = (sectionId, gridId, games) => {
     const section = document.getElementById(sectionId);
     const grid = document.getElementById(gridId);
@@ -378,11 +390,14 @@ function setupClientGames(app) {
       }));
     };
     build();
-    onLangChange(build);
+    onLangChange(() => { build(); level(); });
     section.hidden = false;
   };
   coins('clients', 'clients-grid', CLIENT_GAMES.filter((k) => VISIBLE_MODES.includes(k)));
   coins('more-games', 'more-games-grid', PAGE_GAMES.filter((k) => VISIBLE_MODES.includes(k)));
+  level();
+  window.addEventListener('resize', level);
+  document.fonts?.ready.then(level);
 }
 
 async function boot() {
