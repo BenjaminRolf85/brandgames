@@ -11,6 +11,18 @@
 
 :root {
   /* ---------- 1. Primitives ---------- */
+  /* Echomotion website (echomotion.ai): white, ink headings, one violet accent. Used by the events page. */
+  --p-site-violet-700: #6d28d9;
+  --p-site-violet-600: #7c3aed;
+  --p-site-violet-200: #ddd6fe;
+  --p-site-violet-50: #f5f3ff;
+  --p-site-heading: #1e1a2f;
+  --p-site-text: #1f2937;
+  --p-site-muted: #5f6573;
+  --p-site-border: #e5e7eb;
+  --p-site-border-strong: #9ca3af;
+  --p-site-surface: #f9fafb;
+  --p-site-rose-700: #be185d;
   /* Christmas edition of the landing page ("gold paper"): fir green, gold foil, cream paper, wine red */
   --p-fir-950: #0b211c;
   --p-fir-900: #102c24;
@@ -895,10 +907,23 @@
   /* the raffle form behind door 24 (advent-raffle.js) and the organizer's list (verlosung.html) */
   --advent-time-width: 7.5rem;
   --advent-check-size: 1.375rem;
+  /* events page (events.html) */
+  --event-date-width: 6.5rem;
+  --event-label-width: 4rem;
   --color-advent-field-bg: var(--p-fir-950);
   --color-advent-field-border: var(--p-sage-300);
   --color-advent-error: var(--p-rose-400);
   --color-advent-note-bg: color-mix(in srgb, var(--p-gold-300) 14%, transparent);
+
+  /* the sign-up form (signup-form.js): the page's own colors; a door's dialog sets its own (app.css) */
+  --signup-text: var(--color-text);
+  --signup-muted: var(--color-text-muted);
+  --signup-line: var(--color-border);
+  --signup-field-bg: var(--color-surface);
+  --signup-field-border: var(--color-text-muted);
+  --signup-accent: var(--color-primary);
+  --signup-error: var(--color-danger);
+  --signup-note-bg: var(--color-surface-alt);
 
   /* Defaults (night) for tokens that only differ in the sunny skin */
   --color-hero-bg: transparent;
@@ -1020,6 +1045,58 @@
   --color-control-bg:    var(--p-cream-100);
   --color-secondary-bg:  var(--p-cream-50);
   --color-coin-ring:     var(--p-gold-500);
+  /* the sign-up form on cream paper */
+  --signup-text: var(--p-fir-ink-900);
+  --signup-muted: var(--p-fir-ink-600);
+  --signup-line: var(--p-cream-400);
+  --signup-field-bg: var(--p-cream-50);
+  --signup-field-border: var(--p-fir-ink-600);
+  --signup-accent: var(--p-wine-700);
+  --signup-error: var(--p-wine-700);
+  --signup-note-bg: var(--p-cream-100);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ---------- Pages in the look of our website (echomotion.ai): the events page ----------
+   White, ink headings in Inter, one violet accent, 8px buttons and 12px cards. */
+.page--echo {
+  --font-display: var(--font-sans);
+  --color-bg:            var(--p-white);
+  --color-surface:       var(--p-white);
+  --color-surface-alt:   var(--p-site-surface);
+  --color-border:        var(--p-site-border);
+  --color-text:          var(--p-site-text);
+  --color-text-muted:    var(--p-site-muted);
+  --color-surface-text:  var(--p-site-text);
+  --color-surface-muted: var(--p-site-muted);
+  --color-primary:       var(--p-site-violet-600);
+  --color-primary-hover: var(--p-site-violet-700);
+  --color-on-primary:    var(--p-white);
+  --color-accent:        var(--p-site-violet-600);
+  --color-accent-soft:   var(--p-site-violet-50);
+  --color-accent-line:   var(--p-site-violet-200);
+  --color-focus:         var(--p-site-violet-600);
+  --color-sponsor:       var(--p-site-muted);
+  --color-byline:        var(--p-site-muted);
+  --color-eyebrow:       var(--p-site-violet-600);
+  --color-heading:       var(--p-site-heading);
+  --color-link:          var(--p-site-violet-600);
+  --color-topbar-bg:     color-mix(in srgb, var(--p-white) 92%, transparent);
+  --color-control-bg:    var(--p-site-surface);
+  --color-secondary-bg:  var(--p-white);
+  --color-card-shadow:   rgb(17 24 39 / 0.04);
+  --color-card-shadow-raise: rgb(17 24 39 / 0.18);
+  --radius-button: 0.5rem;
+  --radius-card: 0.75rem;
+  --signup-text: var(--p-site-text);
+  --signup-muted: var(--p-site-muted);
+  --signup-line: var(--p-site-border);
+  --signup-field-bg: var(--p-white);
+  --signup-field-border: var(--p-site-border-strong);
+  --signup-accent: var(--p-site-violet-600);
+  --signup-error: var(--p-site-rose-700);
+  --signup-note-bg: var(--p-site-violet-50);
   background: var(--color-bg);
   color: var(--color-text);
 }
