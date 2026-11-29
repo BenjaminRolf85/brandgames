@@ -122,10 +122,11 @@ const html = `<!doctype html>
 <div style="max-width:${W.mail}px;margin:0 auto;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
 
-<!-- top: the logo -->
+<!-- top: the logo alone, without text, so that the greeting is the first text of the mail (the
+     inbox preview starts there; a hidden preheader would not survive the copy into Gmail). The name
+     is in the sender and in the green band below. -->
 <tr><td style="padding:0 ${S[1]}px ${S[3]}px;">
-${table(`<tr><td width="${W.logo + S[2]}" valign="middle" style="width:${W.logo + S[2]}px;"><a href="${LINKS.site}"><img src="${img('logo.png')}" width="${W.logo}" height="${W.logo}" alt="Echomotion" style="display:block;width:${W.logo}px;height:${W.logo}px;border:0;"></a></td>
-<td valign="middle" style="font-family:${F.body};font-size:17px;line-height:1.2;font-weight:bold;color:${C.heading};">Echomotion</td></tr>`)}
+<a href="${LINKS.site}"><img src="${img('logo.png')}" width="${W.logo}" height="${W.logo}" alt="" style="display:block;width:${W.logo}px;height:${W.logo}px;border:0;"></a>
 </td></tr>
 
 <!-- the opening of the letter: the greeting and the thanks come first (also in the inbox preview) -->
