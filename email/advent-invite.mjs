@@ -128,9 +128,16 @@ ${table(`<tr><td width="${W.logo + S[2]}" valign="middle" style="width:${W.logo 
 <td valign="middle" style="font-family:${F.body};font-size:17px;line-height:1.2;font-weight:bold;color:${C.heading};">Echomotion</td></tr>`)}
 </td></tr>
 
+<!-- the opening of the letter: the greeting and the thanks come first (also in the inbox preview) -->
+<tr><td bgcolor="${C.paper}" style="background-color:${C.paper};padding:${S[6]}px ${S[4] + 4}px ${S[3]}px;border:1px solid ${C.line};border-bottom:0;border-radius:${R.band}px ${R.band}px 0 0;">
+${p('Hallo [Vorname],')}
+${p('ein besonderes Jahr geht zu Ende, und wir möchten Danke sagen: für euer Vertrauen und die großartige Partnerschaft.')}
+${p('Deshalb haben wir uns etwas ausgedacht: einen digitalen Adventskalender, vollständig entwickelt von unseren MultiMate KI-Agenten.')}
+</td></tr>
+
 <!-- the green band: lights, title, button, the doors -->
-<tr><td bgcolor="${C.band}" style="background-color:${C.band};border-radius:${R.band}px ${R.band}px 0 0;">
-<img src="${img('lights.png')}" width="${W.mail}" alt="" style="display:block;max-width:100%;height:auto;border:0;border-radius:${R.band}px ${R.band}px 0 0;">
+<tr><td bgcolor="${C.band}" style="background-color:${C.band};">
+<img src="${img('lights.png')}" width="${W.mail}" alt="" style="display:block;max-width:100%;height:auto;border:0;">
 ${table(`<tr><td style="padding:${S[2]}px ${S[5]}px 0;">
 <p style="margin:0 0 ${S[2]}px;font-family:${F.display};font-size:18px;line-height:1.4;font-style:italic;color:${C.gold};">Frohe Weihnachten von Echomotion</p>
 <h1 style="margin:0 0 ${S[3]}px;font-family:${F.display};font-size:32px;line-height:1.12;font-weight:bold;color:${C.onBand};">Unser Adventskalender</h1>
@@ -144,10 +151,6 @@ ${button(LINKS.calendar, 'Zum Adventskalender')}
 
 <!-- the letter on cream paper -->
 <tr><td bgcolor="${C.paper}" style="background-color:${C.paper};padding:${S[6]}px ${S[4] + 4}px ${S[5]}px;border-left:1px solid ${C.line};border-right:1px solid ${C.line};">
-${p('Hallo [Vorname],')}
-${p('ein besonderes Jahr geht zu Ende, und wir möchten Danke sagen: für euer Vertrauen und die großartige Partnerschaft.')}
-${p('Deshalb haben wir uns etwas ausgedacht: einen digitalen Adventskalender, vollständig entwickelt von unseren MultiMate KI-Agenten.', `margin-bottom:${S[5]}px;`)}
-
 ${h2('Ab dem 1. Dezember öffnet jeden Tag ein Türchen')}
 ${table(`${bullet('eine KI-Lösung aus der Praxis, an vielen Tagen dazu ein 3D-Spiel für Browser, Handy und Meta Quest 3')}
 ${bullet('an Heiligabend verlosen wir Plätze für unser <strong>AI Event in Frankfurt am 15. März 2027</strong>: VR trifft KI als Live Experience, danach Dinner im Sterne-Restaurant')}`, `margin:0 0 ${S[4]}px;`)}
