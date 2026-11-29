@@ -88,9 +88,6 @@ function button(href, label, { fill = C.gold, edge = C.goldEdge, ink = C.buttonT
 <a href="${href}" style="font-family:${F.body};font-size:16px;line-height:1.2;font-weight:bold;color:${ink};text-decoration:none;display:inline-block;">${label}</a>
 </td></tr></table>`;
 }
-const bullet = (html) => `<tr>
-<td width="22" valign="top" style="width:22px;padding:2px 0 0;font-family:${F.display};font-size:16px;line-height:1.6;color:${C.goldDeep};">&#9670;</td>
-<td valign="top" style="padding:0 0 ${S[3]}px;font-family:${F.body};font-size:16px;line-height:1.6;color:${C.text};">${html}</td></tr>`;
 
 function coins() {
   const cell = (key) => `<td width="33%" align="center" valign="top" style="padding:${S[2]}px 2px;">
@@ -142,19 +139,18 @@ ${p('Deshalb haben wir uns etwas ausgedacht: einen digitalen Adventskalender, vo
 ${table(`<tr><td style="padding:${S[2]}px ${S[5]}px 0;">
 <p style="margin:0 0 ${S[2]}px;font-family:${F.display};font-size:18px;line-height:1.4;font-style:italic;color:${C.gold};">Frohe Weihnachten von Echomotion</p>
 <h1 style="margin:0 0 ${S[3]}px;font-family:${F.display};font-size:32px;line-height:1.12;font-weight:bold;color:${C.onBand};">Unser Adventskalender</h1>
-<p style="margin:0 0 ${S[5]}px;font-family:${F.body};font-size:17px;line-height:1.55;color:${C.onBandMuted};">24 Türchen, KI-Spiele und eine Einladung nach Frankfurt.</p>
+<p style="margin:0 0 ${S[5]}px;font-family:${F.body};font-size:17px;line-height:1.55;color:${C.onBandMuted};">24 Türchen voller Überraschungen.</p>
 ${button(LINKS.calendar, 'Zum Adventskalender')}
 </td></tr>
 <tr><td style="padding:${S[5]}px ${S[5]}px ${S[5] + 4}px;">
-<a href="${LINKS.calendar}"><img src="${img('doors.jpg')}" width="${W.inner}" alt="Die 24 Türchen unseres Adventskalenders" style="display:block;max-width:100%;height:auto;border:0;border-radius:${R.box}px;font-family:${F.body};font-size:14px;color:${C.onBandMuted};"></a>
+<a href="${LINKS.calendar}"><img src="${img('doors.jpg')}" width="${W.inner}" alt="Die 24 Türchen unseres Adventskalenders, noch alle geschlossen" style="display:block;max-width:100%;height:auto;border:0;border-radius:${R.box}px;font-family:${F.body};font-size:14px;color:${C.onBandMuted};"></a>
 </td></tr>`)}
 </td></tr>
 
 <!-- the letter on cream paper -->
 <tr><td bgcolor="${C.paper}" style="background-color:${C.paper};padding:${S[6]}px ${S[4] + 4}px ${S[5]}px;border-left:1px solid ${C.line};border-right:1px solid ${C.line};">
 ${h2('Ab dem 1. Dezember öffnet jeden Tag ein Türchen')}
-${table(`${bullet('eine KI-Lösung aus der Praxis, an vielen Tagen dazu ein 3D-Spiel für Browser, Handy und Meta Quest 3')}
-${bullet('an Heiligabend verlosen wir Plätze für unser <strong>AI Event in Frankfurt am 15. März 2027</strong>: VR trifft KI als Live Experience, danach Dinner im Sterne-Restaurant')}`, `margin:0 0 ${S[4]}px;`)}
+${p('Auf euch warten Überraschungen, Spiele, Gutscheine und ein Gewinnspiel. Viel Spaß!', `margin-bottom:${S[5]}px;`)}
 
 <!-- the riddle -->
 ${table(`<tr><td bgcolor="${C.soft}" style="background-color:${C.soft};border:1px solid ${C.goldDeep};border-radius:${R.box}px;padding:${S[5]}px ${S[2]}px ${S[4]}px;">
