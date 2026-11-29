@@ -6,6 +6,12 @@
 [functions]
   directory = "netlify/functions"
 
+# The e-mail pages (public/mail) are for copying into a mail program, not for search engines.
+[[headers]]
+  for = "/mail/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/*"
   [headers.values]
