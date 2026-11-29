@@ -17,6 +17,7 @@
 // Colors come from the palette of the design tokens (public/css/tokens.css), named here once as
 // the e-mail's own semantic tokens; sizes and spaces are tokens too.
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -76,7 +77,17 @@ const LINKS = {
   imprint: 'https://www.echomotion.ai/impressum/',
   privacy: 'https://www.echomotion.ai/datenschutz/',
 };
-const img = (file) => `${BASE}/mail/img/${file}`;
+// Every image address carries a short hash of the file: a changed picture gets a new address, so
+// browsers and Gmail's image proxy (which keeps pictures for a long time) cannot show an old one.
+const IMG_DIR = join(root, 'public', 'mail', 'img');
+const versions = new Map();
+for (const f of ['logo.png', 'lights.png', 'doors.jpg', 'greeting.png', ...GAMES.map((k) => `coin-${k}.png`)]) {
+  versions.set(f, createHash('sha256').update(await readFile(join(IMG_DIR, f))).digest('hex').slice(0, 10));
+}
+const img = (file) => {
+  if (!versions.has(file)) throw new Error(`unknown image ${file}`);
+  return `${BASE}/mail/img/${file}?v=${versions.get(file)}`;
+};
 const table = (inner, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${style}">${inner}</table>`;
 const p = (html, style = '') => `<p style="margin:0 0 ${S[4]}px;font-family:${F.body};font-size:16px;line-height:1.6;color:${C.text};${style}">${html}</p>`;
 const h2 = (text, style = '') => `<h2 style="margin:0 0 ${S[3]}px;font-family:${F.display};font-size:22px;line-height:1.25;font-weight:bold;color:${C.heading};${style}">${text}</h2>`;
