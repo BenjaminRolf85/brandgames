@@ -619,6 +619,7 @@ const STRINGS = {
     heroTitleXmas: 'Unser Adventskalender',
     pageLeadXmas: 'Jeden Tag ein Türchen: eine KI-Lösung aus unseren Projekten, an vielen Tagen dazu ein Spiel. Gebaut von unseren MultiMate KI-Agenten.',
     playAllXmas: 'Alle Spiele sofort spielen',
+    playAllLead: 'Keine Lust zu warten?',
     // Advent calendar (advent.js)
     adventDoor: 'Türchen {n}',
     adventDoorOf: 'Türchen {n} · {date}',
@@ -1393,6 +1394,7 @@ const STRINGS = {
     heroTitleXmas: 'Our advent calendar',
     pageLeadXmas: 'One door every day: an AI solution from our projects, and on many days a game as well. Built by our MultiMate AI agents.',
     playAllXmas: 'Play all games right now',
+    playAllLead: 'Can\'t wait?',
     // Advent calendar (advent.js)
     adventDoor: 'Door {n}',
     adventDoorOf: 'Door {n} · {date}',
