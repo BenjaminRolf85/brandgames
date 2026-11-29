@@ -1,5 +1,6 @@
-// Screenshots for the invitation e-mail: the string of fairy lights and the calendar doors as
-// they look on the landing page (door 1 "today"). Run from the repository root against a running
+// Screenshots for the invitation e-mail: the string of fairy lights and the calendar doors, all
+// still closed (no game pictures, locks, gift seals or "today": the mail keeps the surprises;
+// only door 24 keeps its star). Run from the repository root against a running
 // copy of the site:  node email/capture.mjs http://localhost:8767/
 // Needs Playwright (installed in the build container, not a dependency of the site; found through
 // NODE_PATH, e.g. NODE_PATH=$(npm root -g)).
@@ -14,10 +15,16 @@ const browser = await chromium.launch();
 
 // The doors: tablet layout (6 per row), snow hidden, at twice the e-mail width.
 const page = await browser.newPage({ viewport: { width: 760, height: 1100 }, deviceScaleFactor: 2, locale: 'de-DE', reducedMotion: 'reduce' });
-await page.goto(`${base}?tag=1`, { waitUntil: 'networkidle' });
+await page.goto(`${base}?tag=0`, { waitUntil: 'networkidle' });
 await page.evaluate(() => { localStorage.removeItem('kiar.advent'); });
 await page.reload({ waitUntil: 'networkidle' });
 await page.addStyleTag({ content: '.xmas-snow{display:none!important}' });
+await page.evaluate(() => {
+  document.querySelectorAll('#advent-grid .door').forEach((door) => {
+    door.querySelectorAll('.door__pic, .door__gift, .door__icon, .door__note').forEach((n) => n.remove());
+    door.classList.remove('door--game', 'door--locked', 'door--today', 'door--open');
+  });
+});
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(500);
 await page.locator('#advent-grid').screenshot({ path: join(out, 'doors.png') });
