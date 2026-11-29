@@ -10,7 +10,10 @@
 // width:1440px, and a phone then zooms the mail out). Percentages live in width attributes,
 // which are copied as they are, and sizes are capped with max-width (copied as written). The
 // 600px column is a div with max-width:600px; images have their size as an attribute and
-// max-width:100%, so they shrink with the column on a phone.
+// max-width:100%, so they shrink with the column on a phone. Classic Outlook for Windows ignores
+// max-width: for it a 600px table sits around the column in an Outlook-only comment. That helps
+// when the HTML itself is sent (a newsletter tool, Apple Mail, Outlook); a copy through the browser
+// into Gmail drops comments, so there Outlook for Windows shows the column at the window's width.
 // Colors come from the palette of the design tokens (public/css/tokens.css), named here once as
 // the e-mail's own semantic tokens; sizes and spaces are tokens too.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -115,6 +118,7 @@ const html = `<!doctype html>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="border-collapse:collapse;background-color:${C.page};">
 <tr><td align="center" style="padding:${S[5]}px ${S[2]}px;">
 
+<!--[if mso]><table role="presentation" width="${W.mail}" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td width="${W.mail}"><![endif]-->
 <div style="max-width:${W.mail}px;margin:0 auto;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
 
@@ -184,6 +188,7 @@ ${p(`Herzliche Grüße<br>[Name]<br><span style="font-family:${F.display};font-s
 
 </table>
 </div>
+<!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
 </table>
 </body>
