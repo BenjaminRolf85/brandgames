@@ -619,6 +619,10 @@ body.is-playing { overflow: hidden; }
 .hero-band--xmas .hero__lead { margin-top: var(--space-3); }
 .hero-band--xmas .actions { margin-top: var(--space-5); }
 .hero-band--xmas .status:not(.is-ok):not(.is-error) { display: none; }
+/* At Christmas the calendar is the way in: the button to all games moves below the doors
+   (.advent__more), only a headset's AR and VR buttons stay up here. */
+.hero-band--xmas #btn-preview { display: none; }
+.hero-band--xmas .actions:not(:has(> .btn:not([hidden]):not(#btn-preview))) { display: none; }
 @media (min-width: 900px) {
   .hero-band--xmas .hero__text {
     display: grid;
@@ -642,6 +646,8 @@ body.is-playing { overflow: hidden; }
 .advent { position: relative; z-index: 1; padding-bottom: var(--space-7); }
 .advent[hidden] { display: none; }
 .advent__note { margin: 0 0 var(--space-3); min-height: 1.5em; color: var(--color-xmas-note); font-size: var(--text-sm); }
+.advent__more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4); margin: var(--space-5) 0 0; text-align: center; }
+.advent__more-text { color: var(--color-xmas-note); font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); }
 .advent__grid {
   list-style: none; margin: 0; padding: var(--advent-board-pad); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--advent-gap);
   /* a printed board: a gold line with a second, fainter one around it */

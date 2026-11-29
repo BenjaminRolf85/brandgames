@@ -424,6 +424,8 @@ async function boot() {
   document.getElementById('btn-ar').addEventListener('click', () => app.enterXR('immersive-ar'));
   document.getElementById('btn-vr').addEventListener('click', () => app.enterXR('immersive-vr'));
   document.getElementById('btn-preview').addEventListener('click', () => app.openPreview());
+  // the Christmas edition's way to all games, below the calendar
+  document.getElementById('btn-play-all')?.addEventListener('click', () => app.openPreview());
   setupClientGames(app);
   if (CHRISTMAS) setupAdvent(app);
   document.querySelectorAll('[data-lab-open]').forEach((el) => el.addEventListener('click', () => app.openPreview(Number(el.dataset.labOpen))));

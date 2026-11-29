@@ -4,9 +4,13 @@
 //   node email/advent-invite.mjs --base=URL --out=FILE   the same with images from another address (preview)
 // Made to be opened in the browser, selected, copied and pasted into Gmail, and to hold up in
 // Outlook: tables only, every style inline (Gmail drops <style> on paste), no flex, grid or web
-// fonts, PNG and JPEG images with width attributes, one 600px column that shrinks on phones
-// (width attribute 600 for Outlook, width 100% with max-width 600px for everyone else), buttons
-// as colored table cells.
+// fonts, PNG and JPEG images with width attributes, buttons as colored table cells.
+// No width in a style is ever a percentage: when the page is copied, the browser writes every
+// width it finds in a style as the pixels it had on screen (100% of a wide window becomes
+// width:1440px, and a phone then zooms the mail out). Percentages live in width attributes,
+// which are copied as they are, and sizes are capped with max-width (copied as written). The
+// 600px column is a div with max-width:600px; images have their size as an attribute and
+// max-width:100%, so they shrink with the column on a phone.
 // Colors come from the palette of the design tokens (public/css/tokens.css), named here once as
 // the e-mail's own semantic tokens; sizes and spaces are tokens too.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -86,9 +90,9 @@ const bullet = (html) => `<tr>
 <td valign="top" style="padding:0 0 ${S[3]}px;font-family:${F.body};font-size:16px;line-height:1.6;color:${C.text};">${html}</td></tr>`;
 
 function coins() {
-  const cell = (key) => `<td width="33%" align="center" valign="top" style="width:33%;padding:${S[2]}px 2px;">
+  const cell = (key) => `<td width="33%" align="center" valign="top" style="padding:${S[2]}px 2px;">
 <a href="${LINKS.games}" style="text-decoration:none;">
-<img src="${img(`coin-${key}.png`)}" width="${W.coin}" height="${W.coin}" alt="${gameName(key)}" style="display:block;width:100%;max-width:${W.coin}px;height:auto;margin:0 auto;border:0;outline:none;">
+<img src="${img(`coin-${key}.png`)}" width="${W.coin}" height="${W.coin}" alt="${gameName(key)}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;outline:none;">
 <span style="display:block;margin-top:${S[2]}px;font-family:${F.display};font-size:14px;line-height:1.25;font-weight:bold;color:${C.heading};">${breakable(gameName(key))}</span>
 </a></td>`;
   const rows = [];
@@ -107,11 +111,12 @@ const html = `<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>Einladung: Unser Adventskalender</title>
 </head>
-<body style="margin:0;padding:0;background-color:${C.page};">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="border-collapse:collapse;width:100%;background-color:${C.page};">
+<body style="margin:0;padding:0;background-color:${C.page};font-family:${F.body};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="border-collapse:collapse;background-color:${C.page};">
 <tr><td align="center" style="padding:${S[5]}px ${S[2]}px;">
 
-<table role="presentation" width="${W.mail}" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;width:100%;max-width:${W.mail}px;">
+<div style="max-width:${W.mail}px;margin:0 auto;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
 
 <!-- top: the logo -->
 <tr><td style="padding:0 ${S[1]}px ${S[3]}px;">
@@ -121,7 +126,7 @@ ${table(`<tr><td width="${W.logo + S[2]}" valign="middle" style="width:${W.logo 
 
 <!-- the green band: lights, title, button, the doors -->
 <tr><td bgcolor="${C.band}" style="background-color:${C.band};border-radius:${R.band}px ${R.band}px 0 0;">
-<img src="${img('lights.png')}" width="${W.mail}" alt="" style="display:block;width:100%;max-width:${W.mail}px;height:auto;border:0;border-radius:${R.band}px ${R.band}px 0 0;">
+<img src="${img('lights.png')}" width="${W.mail}" alt="" style="display:block;max-width:100%;height:auto;border:0;border-radius:${R.band}px ${R.band}px 0 0;">
 ${table(`<tr><td style="padding:${S[2]}px ${S[5]}px 0;">
 <p style="margin:0 0 ${S[2]}px;font-family:${F.display};font-size:18px;line-height:1.4;font-style:italic;color:${C.gold};">Frohe Weihnachten von Echomotion</p>
 <h1 style="margin:0 0 ${S[3]}px;font-family:${F.display};font-size:32px;line-height:1.12;font-weight:bold;color:${C.onBand};">Unser Adventskalender</h1>
@@ -129,7 +134,7 @@ ${table(`<tr><td style="padding:${S[2]}px ${S[5]}px 0;">
 ${button(LINKS.calendar, 'Zum Adventskalender')}
 </td></tr>
 <tr><td style="padding:${S[5]}px ${S[5]}px ${S[5] + 4}px;">
-<a href="${LINKS.calendar}"><img src="${img('doors.jpg')}" width="${W.inner}" alt="Die 24 Türchen unseres Adventskalenders" style="display:block;width:100%;max-width:${W.inner}px;height:auto;border:0;border-radius:${R.box}px;font-family:${F.body};font-size:14px;color:${C.onBandMuted};"></a>
+<a href="${LINKS.calendar}"><img src="${img('doors.jpg')}" width="${W.inner}" alt="Die 24 Türchen unseres Adventskalenders" style="display:block;max-width:100%;height:auto;border:0;border-radius:${R.box}px;font-family:${F.body};font-size:14px;color:${C.onBandMuted};"></a>
 </td></tr>`)}
 </td></tr>
 
@@ -168,7 +173,7 @@ ${p(`Herzliche Grüße<br>[Name]<br><span style="font-family:${F.display};font-s
 
 <!-- the green band at the end: the Christmas greeting and the small print -->
 <tr><td align="center" bgcolor="${C.band}" style="background-color:${C.band};border-radius:0 0 ${R.band}px ${R.band}px;padding:${S[5]}px ${S[5]}px ${S[6]}px;">
-<img src="${img('greeting.png')}" width="${W.art}" alt="Echo, der Weihnachtsmann und ein Weihnachtsbaum" style="display:block;width:100%;max-width:${W.art}px;height:auto;margin:0 auto ${S[3]}px;border:0;font-family:${F.body};font-size:14px;color:${C.onBandMuted};">
+<img src="${img('greeting.png')}" width="${W.art}" alt="Echo, der Weihnachtsmann und ein Weihnachtsbaum" style="display:block;max-width:100%;height:auto;margin:0 auto ${S[3]}px;border:0;font-family:${F.body};font-size:14px;color:${C.onBandMuted};">
 <p style="margin:0 0 ${S[4]}px;font-family:${F.display};font-size:18px;line-height:1.4;font-style:italic;color:${C.gold};">Frohe Weihnachten von Echomotion</p>
 <p style="margin:0;font-family:${F.body};font-size:13px;line-height:1.6;color:${C.onBandMuted};">
 <a href="${LINKS.site}" style="color:${C.onBandMuted};text-decoration:underline;">www.echomotion.ai</a>
@@ -178,6 +183,7 @@ ${p(`Herzliche Grüße<br>[Name]<br><span style="font-family:${F.display};font-s
 </td></tr>
 
 </table>
+</div>
 </td></tr>
 </table>
 </body>
