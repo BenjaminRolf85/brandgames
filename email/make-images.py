@@ -1,10 +1,14 @@
 # Images of the invitation e-mail (email/advent-invite.mjs), as PNG so that Outlook shows them too
 # (no WebP there) and with their round shape baked in (Outlook ignores border-radius on images).
+# Needs Pillow (with WebP support), which the site itself does not use:  pip install Pillow
 # Run from the repository root:  python3 -I email/make-images.py
 # The two screenshots (fairy lights, calendar doors) come from email/capture.mjs (needs Playwright).
 import re, sys
 from pathlib import Path
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    sys.exit('make-images.py needs Pillow: pip install Pillow')
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'public' / 'assets'
